@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Bäst i Test - Bedömning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <header class="logo" aria-label="Bäst i Test bedömning">
+      <div class="logo-title">Bäst i <span>Test</span></div>
+      <div class="logo-sub">Stationsbedömning och progress</div>
+    </header>
+
+    <nav class="app-nav is-hidden" id="app-nav" aria-label="Tävlingsvyer">
+      <button class="nav-btn is-active" type="button" data-view-target="judge">Bedöm</button>
+      <button class="nav-btn" type="button" data-view-target="progress">Progress</button>
+      <button class="nav-btn" type="button" data-view-target="results">Resultat</button>
+    </nav>
+
+    <div class="competition-bar is-hidden" id="competition-bar">
+      <span>Tävlings-id</span>
+      <strong id="competition-id-label">-</strong>
+      <em id="save-status">Inte sparad</em>
+    </div>
+
+    <section id="setup-view" class="view" aria-labelledby="setup-title">
+      <div class="card">
+        <h1 class="card-title">Fortsätt tävling</h1>
+        <p class="small-copy">Ange tävlings-id för att fortsätta fylla i en tävling som redan är skapad.</p>
+        <div class="resume-row">
+          <input class="text-input" id="resume-id" maxlength="32" placeholder="BIT-20260505-ABC123" autocomplete="off">
+          <button class="btn-secondary" type="button" id="resume-game">Öppna</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h1 class="card-title" id="setup-title">Tävlingsinställningar</h1>
+        <div class="slider-row">
+          <label class="slider-label" for="num-rounds">Antal moment</label>
+          <input type="range" min="1" max="20" value="5" id="num-rounds" step="1">
+          <output class="slider-val" id="rounds-value" for="num-rounds">5</output>
+        </div>
+        <div class="slider-row">
+          <label class="slider-label" for="num-teams">Antal lag</label>
+          <input type="range" min="2" max="12" value="4" id="num-teams" step="1">
+          <output class="slider-val" id="teams-value" for="num-teams">4</output>
+        </div>
+        <div class="slider-row">
+          <label class="slider-label" for="time-limit">Standardtid</label>
+          <input type="range" min="0" max="30" value="5" id="time-limit" step="1">
+          <output class="slider-val" id="time-value" for="time-limit">5 min</output>
+        </div>
+        <label class="field-label" for="host-name">Tävlingsledare</label>
+        <input class="text-input" id="host-name" maxlength="24" placeholder="Babben" autocomplete="off">
+      </div>
+
+      <div class="card">
+        <div class="section-heading">
+          <h2 class="card-title">Lag</h2>
+          <span class="muted">(valfritt)</span>
+        </div>
+        <div class="teams-grid" id="teams-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">
+          <h2 class="card-title">Momentstationer</h2>
+          <span class="muted">Instruktion finns vid stationen</span>
+        </div>
+        <p class="small-copy">Varje person som bedömer väljer sin station och ger 1-5 poäng till lagen som kommer dit.</p>
+        <div class="tasks-list" id="tasks-list"></div>
+      </div>
+
+      <button class="btn-primary" type="button" id="start-game">Starta bedömning</button>
+    </section>
+
+    <section id="judge-view" class="view is-hidden" aria-live="polite" aria-labelledby="station-title">
+      <div class="game-header">
+        <div>
+          <span class="eyebrow" id="host-label">Tävlingsledaren avgör vid behov</span>
+          <h1 class="moment-title" id="station-title">Moment 1</h1>
+        </div>
+        <span class="round-pill" id="station-progress">0 / 4 klara</span>
+      </div>
+
+      <div class="station-switcher card">
+        <div class="section-heading">
+          <h2 class="card-title">Välj moment att bedöma</h2>
+          <span class="muted">Hoppa fritt mellan stationerna</span>
+        </div>
+        <div class="moment-button-grid" id="moment-button-grid"></div>
+        <label class="field-label station-select-label" for="station-select">Snabbval</label>
+        <select class="select-input" id="station-select"></select>
+      </div>
+
+      <article class="task-envelope" id="task-card">
+        <span class="envelope-label">Stationens instruktion</span>
+        <p id="task-text"></p>
+      </article>
+
+      <div class="timer-panel" id="timer-panel">
+        <div>
+          <span class="eyebrow">Tidspress</span>
+          <div class="timer-display" id="timer-display">05:00</div>
+        </div>
+        <div class="timer-actions">
+          <button class="icon-btn" type="button" id="timer-toggle" aria-label="Starta timer">Start</button>
+          <button class="icon-btn" type="button" id="timer-reset" aria-label="Nollställ timer">Nollställ</button>
+        </div>
+      </div>
+
+      <div class="score-head">
+        <h2>Poäng för lagen på denna station</h2>
+        <span>Poängen kan ändras tills tävlingen avslutas</span>
+      </div>
+      <div class="scoring-grid" id="scoring-grid"></div>
+    </section>
+
+    <section id="progress-view" class="view is-hidden" aria-labelledby="progress-title">
+      <div class="notice is-hidden" id="status-expired">
+        Statusvyn är bara tillgänglig samma datum som tävlingen startades. Du kan fortfarande fortsätta bedöma via tävlings-id.
+      </div>
+
+      <div class="page-heading">
+        <div>
+          <span class="eyebrow">Liveöversikt</span>
+          <h1 class="moment-title" id="progress-title">Progress för alla lag</h1>
+        </div>
+        <span class="round-pill" id="overall-progress">0%</span>
+      </div>
+
+      <div class="summary-grid" id="summary-grid"></div>
+
+      <div class="card progress-card">
+        <div class="section-heading">
+          <h2 class="card-title">Momentmatris</h2>
+          <span class="muted" id="matrix-hint">Varje ruta visar poängen för lagets moment.</span>
+        </div>
+        <div class="matrix-wrap">
+          <table class="progress-table" id="progress-table">
+            <caption>Progress per lag och moment</caption>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="results-view" class="view is-hidden" aria-labelledby="winner-name">
+      <div class="winner-banner">
+        <div class="trophy" aria-hidden="true">🏆</div>
+        <h1 class="winner-name" id="winner-name">Lag 1</h1>
+        <div class="winner-pts" id="winner-points">20 poäng</div>
+      </div>
+
+      <div class="podium" id="podium" aria-label="Prispall"></div>
+
+      <div class="card results-card">
+        <table class="results-table" id="results-table">
+          <caption>Slutresultat</caption>
+        </table>
+      </div>
+
+      <button class="btn-restart" type="button" id="restart-game">Ny tävling</button>
+    </section>
+  </main>
+</body>
+</html>
